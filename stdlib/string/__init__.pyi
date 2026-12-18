@@ -1,5 +1,5 @@
 import sys
-from _typeshed import StrOrLiteralStr
+from _typeshed import SafeArg, StrOrLiteralStr
 from collections.abc import Iterable, Mapping, Sequence
 from re import Pattern, RegexFlag
 from typing import Any, ClassVar, Final, overload
@@ -53,14 +53,18 @@ class Formatter:
     @overload
     def format(self, format_string: LiteralString, /, *args: LiteralString, **kwargs: LiteralString) -> LiteralString: ...
     @overload
-    def format(self, format_string: str, /, *args: Any, **kwargs: Any) -> str: ...
+    def format(self, format_string: LiteralString, /, *args: object, **kwargs: object) -> str: ...
+    @overload
+    def format(self, format_string: str, /, *args: SafeArg, **kwargs: SafeArg) -> str: ...
 
     @overload
     def vformat(
         self, format_string: LiteralString, args: Sequence[LiteralString], kwargs: Mapping[LiteralString, LiteralString]
     ) -> LiteralString: ...
     @overload
-    def vformat(self, format_string: str, args: Sequence[Any], kwargs: Mapping[str, Any]) -> str: ...
+    def vformat(self, format_string: LiteralString, args: Sequence[object], kwargs: Mapping[str, object]) -> str: ...
+    @overload
+    def vformat(self, format_string: str, args: Sequence[SafeArg], kwargs: Mapping[str, SafeArg]) -> str: ...
 
     def _vformat(  # undocumented
         self,
