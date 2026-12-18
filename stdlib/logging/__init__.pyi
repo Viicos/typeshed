@@ -8,7 +8,7 @@ from string import Template
 from time import struct_time
 from types import FrameType, GenericAlias, TracebackType
 from typing import Any, ClassVar, Final, Generic, Literal, Protocol, TextIO, TypeAlias, TypeVar, overload, type_check_only
-from typing_extensions import Self, deprecated
+from typing_extensions import LiteralString, Self, deprecated
 
 __all__ = [
     "BASIC_FORMAT",
@@ -128,75 +128,166 @@ class Logger(Filterer):
     if sys.version_info >= (3, 12):
         def getChildren(self) -> set[Logger]: ...
 
+    # Logging applies %-formatting only when positional arguments follow the message.
+    @overload
+    def debug(
+        self,
+        msg: LiteralString,
+        *args: object,
+        exc_info: _ExcInfoType = None,
+        stack_info: bool = False,
+        stacklevel: int = 1,
+        extra: Mapping[str, object] | None = None,
+    ) -> None: ...
+    @overload
     def debug(
         self,
         msg: object,
+        *,
+        exc_info: _ExcInfoType = None,
+        stack_info: bool = False,
+        stacklevel: int = 1,
+        extra: Mapping[str, object] | None = None,
+    ) -> None: ...
+    @overload
+    def info(
+        self,
+        msg: LiteralString,
         *args: object,
         exc_info: _ExcInfoType = None,
         stack_info: bool = False,
         stacklevel: int = 1,
         extra: Mapping[str, object] | None = None,
     ) -> None: ...
+    @overload
     def info(
         self,
         msg: object,
+        *,
+        exc_info: _ExcInfoType = None,
+        stack_info: bool = False,
+        stacklevel: int = 1,
+        extra: Mapping[str, object] | None = None,
+    ) -> None: ...
+    @overload
+    def warning(
+        self,
+        msg: LiteralString,
         *args: object,
         exc_info: _ExcInfoType = None,
         stack_info: bool = False,
         stacklevel: int = 1,
         extra: Mapping[str, object] | None = None,
     ) -> None: ...
+    @overload
     def warning(
         self,
         msg: object,
+        *,
+        exc_info: _ExcInfoType = None,
+        stack_info: bool = False,
+        stacklevel: int = 1,
+        extra: Mapping[str, object] | None = None,
+    ) -> None: ...
+    @overload
+    @deprecated("Deprecated since Python 3.3. Use `Logger.warning()` instead.")
+    def warn(
+        self,
+        msg: LiteralString,
         *args: object,
         exc_info: _ExcInfoType = None,
         stack_info: bool = False,
         stacklevel: int = 1,
         extra: Mapping[str, object] | None = None,
     ) -> None: ...
+    @overload
     @deprecated("Deprecated since Python 3.3. Use `Logger.warning()` instead.")
     def warn(
         self,
         msg: object,
+        *,
+        exc_info: _ExcInfoType = None,
+        stack_info: bool = False,
+        stacklevel: int = 1,
+        extra: Mapping[str, object] | None = None,
+    ) -> None: ...
+    @overload
+    def error(
+        self,
+        msg: LiteralString,
         *args: object,
         exc_info: _ExcInfoType = None,
         stack_info: bool = False,
         stacklevel: int = 1,
         extra: Mapping[str, object] | None = None,
     ) -> None: ...
+    @overload
     def error(
         self,
         msg: object,
-        *args: object,
+        *,
         exc_info: _ExcInfoType = None,
         stack_info: bool = False,
         stacklevel: int = 1,
         extra: Mapping[str, object] | None = None,
     ) -> None: ...
+    @overload
     def exception(
         self,
-        msg: object,
+        msg: LiteralString,
         *args: object,
         exc_info: _ExcInfoType = True,
         stack_info: bool = False,
         stacklevel: int = 1,
         extra: Mapping[str, object] | None = None,
     ) -> None: ...
-    def critical(
+    @overload
+    def exception(
         self,
         msg: object,
+        *,
+        exc_info: _ExcInfoType = True,
+        stack_info: bool = False,
+        stacklevel: int = 1,
+        extra: Mapping[str, object] | None = None,
+    ) -> None: ...
+    @overload
+    def critical(
+        self,
+        msg: LiteralString,
         *args: object,
         exc_info: _ExcInfoType = None,
         stack_info: bool = False,
         stacklevel: int = 1,
         extra: Mapping[str, object] | None = None,
     ) -> None: ...
+    @overload
+    def critical(
+        self,
+        msg: object,
+        *,
+        exc_info: _ExcInfoType = None,
+        stack_info: bool = False,
+        stacklevel: int = 1,
+        extra: Mapping[str, object] | None = None,
+    ) -> None: ...
+    @overload
+    def log(
+        self,
+        level: int,
+        msg: LiteralString,
+        *args: object,
+        exc_info: _ExcInfoType = None,
+        stack_info: bool = False,
+        stacklevel: int = 1,
+        extra: Mapping[str, object] | None = None,
+    ) -> None: ...
+    @overload
     def log(
         self,
         level: int,
         msg: object,
-        *args: object,
+        *,
         exc_info: _ExcInfoType = None,
         stack_info: bool = False,
         stacklevel: int = 1,
@@ -373,9 +464,32 @@ class LoggerAdapter(Generic[_L]):
         merge_extra: bool
 
     def process(self, msg: Any, kwargs: MutableMapping[str, Any]) -> tuple[Any, MutableMapping[str, Any]]: ...
+    @overload
+    def debug(
+        self,
+        msg: LiteralString,
+        *args: object,
+        exc_info: _ExcInfoType = None,
+        stack_info: bool = False,
+        stacklevel: int = 1,
+        extra: Mapping[str, object] | None = None,
+        **kwargs: object,
+    ) -> None: ...
+    @overload
     def debug(
         self,
         msg: object,
+        *,
+        exc_info: _ExcInfoType = None,
+        stack_info: bool = False,
+        stacklevel: int = 1,
+        extra: Mapping[str, object] | None = None,
+        **kwargs: object,
+    ) -> None: ...
+    @overload
+    def info(
+        self,
+        msg: LiteralString,
         *args: object,
         exc_info: _ExcInfoType = None,
         stack_info: bool = False,
@@ -383,9 +497,21 @@ class LoggerAdapter(Generic[_L]):
         extra: Mapping[str, object] | None = None,
         **kwargs: object,
     ) -> None: ...
+    @overload
     def info(
         self,
         msg: object,
+        *,
+        exc_info: _ExcInfoType = None,
+        stack_info: bool = False,
+        stacklevel: int = 1,
+        extra: Mapping[str, object] | None = None,
+        **kwargs: object,
+    ) -> None: ...
+    @overload
+    def warning(
+        self,
+        msg: LiteralString,
         *args: object,
         exc_info: _ExcInfoType = None,
         stack_info: bool = False,
@@ -393,9 +519,22 @@ class LoggerAdapter(Generic[_L]):
         extra: Mapping[str, object] | None = None,
         **kwargs: object,
     ) -> None: ...
+    @overload
     def warning(
         self,
         msg: object,
+        *,
+        exc_info: _ExcInfoType = None,
+        stack_info: bool = False,
+        stacklevel: int = 1,
+        extra: Mapping[str, object] | None = None,
+        **kwargs: object,
+    ) -> None: ...
+    @overload
+    @deprecated("Deprecated since Python 3.3. Use `LoggerAdapter.warning()` instead.")
+    def warn(
+        self,
+        msg: LiteralString,
         *args: object,
         exc_info: _ExcInfoType = None,
         stack_info: bool = False,
@@ -403,10 +542,22 @@ class LoggerAdapter(Generic[_L]):
         extra: Mapping[str, object] | None = None,
         **kwargs: object,
     ) -> None: ...
+    @overload
     @deprecated("Deprecated since Python 3.3. Use `LoggerAdapter.warning()` instead.")
     def warn(
         self,
         msg: object,
+        *,
+        exc_info: _ExcInfoType = None,
+        stack_info: bool = False,
+        stacklevel: int = 1,
+        extra: Mapping[str, object] | None = None,
+        **kwargs: object,
+    ) -> None: ...
+    @overload
+    def error(
+        self,
+        msg: LiteralString,
         *args: object,
         exc_info: _ExcInfoType = None,
         stack_info: bool = False,
@@ -414,19 +565,21 @@ class LoggerAdapter(Generic[_L]):
         extra: Mapping[str, object] | None = None,
         **kwargs: object,
     ) -> None: ...
+    @overload
     def error(
         self,
         msg: object,
-        *args: object,
+        *,
         exc_info: _ExcInfoType = None,
         stack_info: bool = False,
         stacklevel: int = 1,
         extra: Mapping[str, object] | None = None,
         **kwargs: object,
     ) -> None: ...
+    @overload
     def exception(
         self,
-        msg: object,
+        msg: LiteralString,
         *args: object,
         exc_info: _ExcInfoType = True,
         stack_info: bool = False,
@@ -434,9 +587,21 @@ class LoggerAdapter(Generic[_L]):
         extra: Mapping[str, object] | None = None,
         **kwargs: object,
     ) -> None: ...
-    def critical(
+    @overload
+    def exception(
         self,
         msg: object,
+        *,
+        exc_info: _ExcInfoType = True,
+        stack_info: bool = False,
+        stacklevel: int = 1,
+        extra: Mapping[str, object] | None = None,
+        **kwargs: object,
+    ) -> None: ...
+    @overload
+    def critical(
+        self,
+        msg: LiteralString,
         *args: object,
         exc_info: _ExcInfoType = None,
         stack_info: bool = False,
@@ -444,11 +609,35 @@ class LoggerAdapter(Generic[_L]):
         extra: Mapping[str, object] | None = None,
         **kwargs: object,
     ) -> None: ...
+    @overload
+    def critical(
+        self,
+        msg: object,
+        *,
+        exc_info: _ExcInfoType = None,
+        stack_info: bool = False,
+        stacklevel: int = 1,
+        extra: Mapping[str, object] | None = None,
+        **kwargs: object,
+    ) -> None: ...
+    @overload
+    def log(
+        self,
+        level: int,
+        msg: LiteralString,
+        *args: object,
+        exc_info: _ExcInfoType = None,
+        stack_info: bool = False,
+        stacklevel: int = 1,
+        extra: Mapping[str, object] | None = None,
+        **kwargs: object,
+    ) -> None: ...
+    @overload
     def log(
         self,
         level: int,
         msg: object,
-        *args: object,
+        *,
         exc_info: _ExcInfoType = None,
         stack_info: bool = False,
         stacklevel: int = 1,
@@ -489,67 +678,149 @@ class LoggerAdapter(Generic[_L]):
 def getLogger(name: str | None = None) -> Logger: ...
 def getLoggerClass() -> type[Logger]: ...
 def getLogRecordFactory() -> Callable[..., LogRecord]: ...
+@overload
+def debug(
+    msg: LiteralString,
+    *args: object,
+    exc_info: _ExcInfoType = None,
+    stack_info: bool = False,
+    stacklevel: int = 1,
+    extra: Mapping[str, object] | None = None,
+) -> None: ...
+@overload
 def debug(
     msg: object,
+    *,
+    exc_info: _ExcInfoType = None,
+    stack_info: bool = False,
+    stacklevel: int = 1,
+    extra: Mapping[str, object] | None = None,
+) -> None: ...
+@overload
+def info(
+    msg: LiteralString,
     *args: object,
     exc_info: _ExcInfoType = None,
     stack_info: bool = False,
     stacklevel: int = 1,
     extra: Mapping[str, object] | None = None,
 ) -> None: ...
+@overload
 def info(
     msg: object,
+    *,
+    exc_info: _ExcInfoType = None,
+    stack_info: bool = False,
+    stacklevel: int = 1,
+    extra: Mapping[str, object] | None = None,
+) -> None: ...
+@overload
+def warning(
+    msg: LiteralString,
     *args: object,
     exc_info: _ExcInfoType = None,
     stack_info: bool = False,
     stacklevel: int = 1,
     extra: Mapping[str, object] | None = None,
 ) -> None: ...
+@overload
 def warning(
     msg: object,
+    *,
+    exc_info: _ExcInfoType = None,
+    stack_info: bool = False,
+    stacklevel: int = 1,
+    extra: Mapping[str, object] | None = None,
+) -> None: ...
+@overload
+@deprecated("Deprecated since Python 3.3. Use `warning()` instead.")
+def warn(
+    msg: LiteralString,
     *args: object,
     exc_info: _ExcInfoType = None,
     stack_info: bool = False,
     stacklevel: int = 1,
     extra: Mapping[str, object] | None = None,
 ) -> None: ...
+@overload
 @deprecated("Deprecated since Python 3.3. Use `warning()` instead.")
 def warn(
     msg: object,
+    *,
+    exc_info: _ExcInfoType = None,
+    stack_info: bool = False,
+    stacklevel: int = 1,
+    extra: Mapping[str, object] | None = None,
+) -> None: ...
+@overload
+def error(
+    msg: LiteralString,
     *args: object,
     exc_info: _ExcInfoType = None,
     stack_info: bool = False,
     stacklevel: int = 1,
     extra: Mapping[str, object] | None = None,
 ) -> None: ...
+@overload
 def error(
     msg: object,
+    *,
+    exc_info: _ExcInfoType = None,
+    stack_info: bool = False,
+    stacklevel: int = 1,
+    extra: Mapping[str, object] | None = None,
+) -> None: ...
+@overload
+def critical(
+    msg: LiteralString,
     *args: object,
     exc_info: _ExcInfoType = None,
     stack_info: bool = False,
     stacklevel: int = 1,
     extra: Mapping[str, object] | None = None,
 ) -> None: ...
+@overload
 def critical(
     msg: object,
-    *args: object,
+    *,
     exc_info: _ExcInfoType = None,
     stack_info: bool = False,
     stacklevel: int = 1,
     extra: Mapping[str, object] | None = None,
 ) -> None: ...
+@overload
 def exception(
-    msg: object,
+    msg: LiteralString,
     *args: object,
     exc_info: _ExcInfoType = True,
     stack_info: bool = False,
     stacklevel: int = 1,
     extra: Mapping[str, object] | None = None,
 ) -> None: ...
+@overload
+def exception(
+    msg: object,
+    *,
+    exc_info: _ExcInfoType = True,
+    stack_info: bool = False,
+    stacklevel: int = 1,
+    extra: Mapping[str, object] | None = None,
+) -> None: ...
+@overload
+def log(
+    level: int,
+    msg: LiteralString,
+    *args: object,
+    exc_info: _ExcInfoType = None,
+    stack_info: bool = False,
+    stacklevel: int = 1,
+    extra: Mapping[str, object] | None = None,
+) -> None: ...
+@overload
 def log(
     level: int,
     msg: object,
-    *args: object,
+    *,
     exc_info: _ExcInfoType = None,
     stack_info: bool = False,
     stacklevel: int = 1,
