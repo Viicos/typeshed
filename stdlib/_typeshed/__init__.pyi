@@ -65,6 +65,9 @@ MaybeNone: TypeAlias = Any  # stable
 # See https://github.com/python/typeshed/issues/16059 for details.
 FloatInt: TypeAlias = float | int
 
+# Arguments accepted for non-literal format strings. Subclasses and Any still qualify.
+SafeArg: TypeAlias = str | bytes | int | float | bool | bytearray | None
+
 # Used to mark arguments that default to a sentinel value. This prevents
 # stubtest from complaining about the default value not matching.
 #
